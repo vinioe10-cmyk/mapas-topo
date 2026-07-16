@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUA MARCA — Mapa Topográfico Personalizado</title>
+<!-- 
+  NOTA: troquem "SUA MARCA" (título da aba, header, footer) pelo nome definitivo.
+  Botão "Em breve" — quando tiver link do Mercado Pago, adicione href na tag <a>.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EDE6D6;
+    --paper-deep: #E3D9C3;
+    --ink: #2B2A28;
+    --contour: #8B5A2B;
+    --elevation: #D9491F;
+    --route: #2F6E62;
+    --graphite: #6F6A5E;
+    --card-bg: #F6F1E7;
+    --line: rgba(43, 42, 40, 0.14);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: 'Spectral', serif; font-weight: 600; line-height: 1.15; }
+  .eyebrow { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--contour); }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  header { position: sticky; top: 0; background: rgba(237, 230, 214, 0.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); z-index: 50; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .logo { font-family: 'Spectral', serif; font-weight: 700; font-size: 1.25rem; }
+  .logo span { color: var(--elevation); }
+  nav ul { display: flex; gap: 32px; list-style: none; }
+  nav a { font-family: 'Space Mono', monospace; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; transition: opacity 0.2s; }
+  nav a:hover { opacity: 1; }
+  @media (max-width: 720px) { nav ul { display: none; } }
+
+  .hero { position: relative; overflow: hidden; padding: 96px 0 72px; border-bottom: 1px solid var(--line); }
+  .contour-bg { position: absolute; inset: 0; z-index: 0; opacity: 0.5; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); margin: 14px 0 20px; max-width: 16ch; }
+  .hero p.lede { font-size: 1.05rem; color: var(--graphite); max-width: 46ch; margin-bottom: 28px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 14px 22px; border-radius: 3px; border: 1px solid var(--ink); transition: transform 0.15s ease; }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-disabled { background: transparent; border: 1px dashed var(--graphite); color: var(--graphite); cursor: not-allowed; opacity: 0.8; }
+
+  .elev-card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 4px; padding: 26px; }
+  .elev-profile { width: 100%; height: auto; margin: 14px 0; }
+  .elev-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Space Mono', monospace; }
+  .elev-stats div { text-align: center; }
+  .elev-stats .num { font-size: 1.3rem; color: var(--elevation); }
+  .elev-stats .label { font-size: 0.65rem; color: var(--graphite); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  section.block { padding: 80px 0; border-bottom: 1px solid var(--line); }
+  .section-head { max-width: 60ch; margin-bottom: 44px; }
+  .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: 10px; }
+  .section-head p { color: var(--graphite); margin-top: 12px; }
+
+  .map-block { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .map-block { grid-template-columns: 1fr; } }
+  .personalize-list { list-style: none; margin: 22px 0 28px; }
+  .personalize-list li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 0.95rem; }
+  .personalize-list li:last-child { border-bottom: 1px solid var(--line); }
+  .personalize-list .tag { font-family: 'Space Mono', monospace; font-size: 0.68rem; color: var(--elevation); min-width: 8ch; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step .step-num { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--elevation); border: 1px solid var(--elevation); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .step h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .step p { color: var(--graphite); font-size: 0.92rem; }
+
+  footer { padding: 48px 0; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  footer .status { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--graphite); }
+  footer .status .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--elevation); margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">SUA<span>MARCA</span></div>
+    <nav><ul>
+      <li><a href="#produto">O produto</a></li>
+      <li><a href="#como-funciona">Como funciona</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <svg class="contour-bg" viewBox="0 0 1100 500" preserveAspectRatio="none">
+    <g fill="none" stroke="#8B5A2B" stroke-width="1">
+      <path d="M -50 460 Q 200 380 450 440 T 1150 400" opacity="0.5"/>
+      <path d="M -50 420 Q 220 340 470 400 T 1150 360" opacity="0.4"/>
+      <path d="M -50 380 Q 240 300 490 360 T 1150 320" opacity="0.35"/>
+      <path d="M -50 340 Q 260 260 510 320 T 1150 280" opacity="0.28"/>
+      <path d="M -50 300 Q 280 220 530 280 T 1150 240" opacity="0.2"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Mapa topográfico personalizado</span>
+      <h1>O relevo da sua prova, impresso em 3D.</h1>
+      <p class="lede">Envie o .gpx da sua corrida ou pedal. A gente imprime o relevo do percurso com a rota destacada, numa base com seu nome, tempo e altimetria gravados.</p>
+      <div class="hero-actions">
+        <a href="#produto" class="btn btn-primary">Ver detalhes</a>
+      </div>
+    </div>
+    <div class="elev-card">
+      <span class="eyebrow">Perfil de altimetria — exemplo</span>
+      <svg class="elev-profile" viewBox="0 0 300 110" preserveAspectRatio="none">
+        <polyline points="0,90 30,70 60,75 90,40 130,50 160,20 200,35 230,15 260,45 300,30" fill="none" stroke="#D9491F" stroke-width="2.5"/>
+        <polyline points="0,90 30,70 60,75 90,40 130,50 160,20 200,35 230,15 260,45 300,30 300,110 0,110" fill="#D9491F" opacity="0.08" stroke="none"/>
+      </svg>
+      <div class="elev-stats">
+        <div><div class="num">21km</div><div class="label">Distância</div></div>
+        <div><div class="num">380m</div><div class="label">Altimetria</div></div>
+        <div><div class="num">4:52</div><div class="label">Pace/km</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="produto">
+  <div class="wrap map-block">
+    <div class="elev-card">
+      <span class="eyebrow">Base personalizada</span>
+      <svg viewBox="0 0 260 260" style="margin-top:14px;">
+        <g fill="none" stroke="#8B5A2B" stroke-width="1.4">
+          <circle cx="130" cy="130" r="110" opacity="0.25"/>
+          <circle cx="130" cy="130" r="88" opacity="0.35"/>
+          <circle cx="130" cy="130" r="66" opacity="0.45"/>
+          <circle cx="130" cy="130" r="44" opacity="0.55"/>
+        </g>
+        <path d="M40 190 Q90 60 220 100" fill="none" stroke="#D9491F" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="40" cy="190" r="4" fill="#2F6E62"/>
+        <circle cx="220" cy="100" r="4" fill="#D9491F"/>
+        <text x="130" y="235" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#2B2A28">MARIA S. — MEIA MARATONA 2026</text>
+      </svg>
+    </div>
+    <div>
+      <span class="eyebrow">O que vai na base</span>
+      <h2>Cada detalhe da sua prova, em relevo.</h2>
+      <p style="color:var(--graphite); margin-top:12px;">Um objeto físico da conquista, não só uma captura de tela do app.</p>
+      <ul class="personalize-list">
+        <li><span class="tag">Nome</span> Gravado na base</li>
+        <li><span class="tag">Evento</span> Nome da prova ou percurso</li>
+        <li><span class="tag">Tempo</span> Seu tempo final</li>
+        <li><span class="tag">Pace</span> Ritmo médio por km</li>
+        <li><span class="tag">Altimetria</span> Ganho de elevação acumulado</li>
+      </ul>
+      <a href="#" class="btn btn-disabled">Comprar — em breve</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="como-funciona">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Três passos, do arquivo à entrega.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Envie o .gpx</h3><p>Exportado direto do Strava ou do seu relógio/app de corrida.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>A gente personaliza</h3><p>Preparamos o arquivo com seu nome, tempo e rota destacada.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Imprimimos e enviamos</h3><p>Peça revisada antes do envio. Você recebe em casa, pronta pra exibir.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">SUA MARCA</span>
+      <div style="color:var(--graphite); font-size:0.85rem;">Mapa topográfico personalizado — Blumenau, SC</div>
+    </div>
+    <div class="status"><span class="dot"></span>Loja em construção — pagamento online em breve</div>
+  </div>
+</footer>
+
+</body>
+</html>
